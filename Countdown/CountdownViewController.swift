@@ -136,6 +136,9 @@ final class CountdownViewController: UIViewController {
             style = forced
         }
 
+        // The feedback tab on every screen of this window (testing builds only).
+        attachFeedback(AppFeedback.settings)
+
         observeHinge()
         observeVerticalBar()
         layout = resolveLayout(for: view.bounds.size)
