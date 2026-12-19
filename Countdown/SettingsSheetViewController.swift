@@ -68,6 +68,10 @@ final class SettingsSheetViewController: UIViewController {
     /// presented as a bottom sheet: no detents, no grabber.
     private let isEmbedded: Bool
 
+    /// Caption and a row opening the feedback settings. Shown only where the
+    /// build offers feedback and Draw Feedback has run on this phone.
+    private var feedbackSection: UIView?
+
     init(currentDate: Date, embedded: Bool = false) {
         initialDate = currentDate
         isEmbedded = embedded
@@ -198,7 +202,15 @@ final class SettingsSheetViewController: UIViewController {
         animationRows.axis = .vertical
         animationRows.spacing = 8
 
-        [styleCaption, cardsRow, dateCaption, picker, animationCaption, animationRows].forEach {
+        // FEEDBACK section (testing builds only); a hidden row takes no space.
+        let feedbackSection = makeFeedbackSection()
+        feedbackSection.isHidden = !AppFeedback.settings.isOffered
+        self.feedbackSection = feedbackSection
+        let bottomRows = UIStackView(arrangedSubviews: [animationRows, feedbackSection])
+        bottomRows.axis = .vertical
+        bottomRows.spacing = 22
+
+        [styleCaption, cardsRow, dateCaption, picker, animationCaption, bottomRows].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             content.addSubview($0)
         }
@@ -225,11 +237,18 @@ final class SettingsSheetViewController: UIViewController {
             animationCaption.topAnchor.constraint(equalTo: picker.bottomAnchor, constant: 14),
             animationCaption.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
 
-            animationRows.topAnchor.constraint(equalTo: animationCaption.bottomAnchor, constant: 10),
-            animationRows.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
-            animationRows.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-            animationRows.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -28)
+            bottomRows.topAnchor.constraint(equalTo: animationCaption.bottomAnchor, constant: 10),
+            bottomRows.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
+            bottomRows.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
+            bottomRows.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -28)
         ])
+    }
+
+    /// UIKit tracks the observable reads here, so the feedback row appears as
+    /// soon as the SDK finds Draw Feedback's connection.
+    override func updateProperties() {
+        super.updateProperties()
+        feedbackSection?.isHidden = !AppFeedback.settings.isOffered
     }
 
     override func viewDidLayoutSubviews() {
@@ -262,6 +281,59 @@ final class SettingsSheetViewController: UIViewController {
         super.viewWillDisappear(animated)
         tickTimer?.invalidate()
         tickTimer = nil
+    }
+
+    // MARK: Feedback
+
+    private func makeFeedbackSection() -> UIView {
+        let caption = sectionCaption("FEEDBACK")
+
+        let row = UIControl()
+        row.backgroundColor = Palette.surface
+        row.layer.cornerRadius = 14
+        row.layer.borderWidth = 1
+        row.layer.borderColor = Palette.border.cgColor
+        row.isAccessibilityElement = true
+        row.accessibilityLabel = "Feedback"
+        row.accessibilityTraits = .button
+        row.addTarget(self, action: #selector(feedbackTapped), for: .touchUpInside)
+
+        let title = UILabel()
+        title.text = "Feedback"
+        title.font = .systemFont(ofSize: 15, weight: .medium)
+        title.textColor = Palette.primaryText
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.right",
+                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)))
+        chevron.tintColor = Palette.tertiaryText
+        [title, chevron].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            $0.isUserInteractionEnabled = false
+            row.addSubview($0)
+        }
+
+        let note = UILabel()
+        note.text = "Draw on any screen or record a voice note, and send it to a T3 thread for Countdown."
+        note.font = .systemFont(ofSize: 12)
+        note.textColor = Palette.tertiaryText
+        note.numberOfLines = 0
+
+        NSLayoutConstraint.activate([
+            row.heightAnchor.constraint(equalToConstant: 50),
+            title.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 16),
+            title.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+            chevron.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -16),
+            chevron.centerYAnchor.constraint(equalTo: row.centerYAnchor)
+        ])
+
+        let section = UIStackView(arrangedSubviews: [caption, row, note])
+        section.axis = .vertical
+        section.spacing = 10
+        section.setCustomSpacing(8, after: row)
+        return section
+    }
+
+    @objc private func feedbackTapped() {
+        presentFeedbackSettings(AppFeedback.settings)
     }
 
     private func sectionCaption(_ text: String) -> UILabel {

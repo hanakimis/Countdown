@@ -52,6 +52,25 @@
 	</dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Feedback (EmbeddedFeedback): a voice note can go with a report on a screen. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record a voice note to go with feedback on a screen.</string>
+	<!-- Feedback goes to T3 servers on the tailnet, which are plain HTTP. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>tailb667ce.ts.net</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

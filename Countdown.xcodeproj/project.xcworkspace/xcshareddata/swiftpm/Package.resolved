@@ -1,0 +1,14 @@
+{
+  "originHash" : "9a7e2a1ce644a88c22fd99f0e78c39d6776a3aa1ca972f581ae849858759a394",
+  "pins" : [
+    {
+      "identity" : "draw-feedback",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hanakimis/draw-feedback",
+      "state" : {
+        "revision" : "269e684905b351d9de1117ad4db2ae31a7fcf5be"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 56;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -31,6 +31,8 @@
 		A8321932B608B07BDB7BE12D /* CountdownWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE1D7C5793CA21DA3F18E07 /* CountdownWidgetViews.swift */; };
 		A9CE4FB1E4CB13C402578F32 /* CountdownStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4B2F3DD65FB7BD6CF06811 /* CountdownStore.swift */; };
 		C656F974C77A579F0C211E34 /* VisualStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80AA00000000000000000001 /* VisualStyle.swift */; };
+		DF0000000000000000000003 /* EmbeddedFeedback in Frameworks */ = {isa = PBXBuildFile; productRef = DF0000000000000000000002 /* EmbeddedFeedback */; };
+		DF0000000000000000000006 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000005 /* Feedback.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +96,7 @@
 		ABC2DB89A515524FF9935FAF /* DialMarks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DialMarks.swift; sourceTree = "<group>"; };
 		B14F1A15BC6A9BBC6965956C /* CountdownViewController+Duo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CountdownViewController+Duo.swift"; sourceTree = "<group>"; };
 		FF4B2F3DD65FB7BD6CF06811 /* CountdownStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CountdownStore.swift; sourceTree = "<group>"; };
+		DF0000000000000000000005 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +111,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DF0000000000000000000003 /* EmbeddedFeedback in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,6 +173,7 @@
 				03C2F81A63CB57B131D13A94 /* Countdown.entitlements */,
 				5DACE2F94DA3AA9E7CA754D8 /* DuoViews.swift */,
 				B14F1A15BC6A9BBC6965956C /* CountdownViewController+Duo.swift */,
+				DF0000000000000000000005 /* Feedback.swift */,
 			);
 			path = Countdown;
 			sourceTree = "<group>";
@@ -250,6 +255,7 @@
 				809C66E91AAD862700B79D17 /* Frameworks */,
 				809C66EA1AAD862700B79D17 /* Resources */,
 				2F4497DF984A2B96C2417387 /* Embed Foundation Extensions */,
+				DF0000000000000000000004 /* Stamp feedback build info */,
 			);
 			buildRules = (
 			);
@@ -257,6 +263,9 @@
 				5FA33586AF5F77D1281ADD82 /* PBXTargetDependency */,
 			);
 			name = Countdown;
+			packageProductDependencies = (
+				DF0000000000000000000002 /* EmbeddedFeedback */,
+			);
 			productName = Countdown;
 			productReference = 809C66EC1AAD862700B79D17 /* Countdown.app */;
 			productType = "com.apple.product-type.application";
@@ -309,6 +318,9 @@
 				Base,
 			);
 			mainGroup = 809C66E31AAD862700B79D17;
+			packageReferences = (
+				DF0000000000000000000001 /* XCRemoteSwiftPackageReference "draw-feedback" */,
+			);
 			productRefGroup = 809C66ED1AAD862700B79D17 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -350,6 +362,29 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		DF0000000000000000000004 /* Stamp feedback build info */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Stamp feedback build info";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "plist=\"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\ncommit=\"${FEEDBACK_SOURCE_COMMIT:-$(git -C \"$SRCROOT\" rev-parse HEAD 2>/dev/null)}\"\nif [ -z \"$FEEDBACK_SOURCE_COMMIT\" ] && [ -n \"$(git -C \"$SRCROOT\" status --porcelain 2>/dev/null)\" ]; then\n  commit=\"$commit-dirty\"\nfi\n/usr/libexec/PlistBuddy -c \"Delete :FeedbackSourceCommit\" \"$plist\" 2>/dev/null || true\n[ -n \"$commit\" ] && /usr/libexec/PlistBuddy -c \"Add :FeedbackSourceCommit string $commit\" \"$plist\"\n/usr/libexec/PlistBuddy -c \"Delete :EmbeddedFeedbackEnabled\" \"$plist\" 2>/dev/null || true\n/usr/libexec/PlistBuddy -c \"Add :EmbeddedFeedbackEnabled string ${FEEDBACK_ENABLED:-NO}\" \"$plist\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		809C66E81AAD862700B79D17 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -366,6 +401,7 @@
 				A9CE4FB1E4CB13C402578F32 /* CountdownStore.swift in Sources */,
 				5AA4A0D7953F06F850DBFAF0 /* DuoViews.swift in Sources */,
 				3BDC3FA62D855F5E5BC0E744 /* CountdownViewController+Duo.swift in Sources */,
+				DF0000000000000000000006 /* Feedback.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -527,8 +563,10 @@
 				CODE_SIGN_ENTITLEMENTS = Countdown/Countdown.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 7K59P6K984;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FEEDBACK_ENABLED = YES;
 				INFOPLIST_FILE = Countdown/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.hanakimis.countdown;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -542,8 +580,10 @@
 				CODE_SIGN_ENTITLEMENTS = Countdown/Countdown.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 7K59P6K984;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FEEDBACK_ENABLED = YES;
 				INFOPLIST_FILE = Countdown/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.hanakimis.countdown;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -646,6 +686,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DF0000000000000000000001 /* XCRemoteSwiftPackageReference "draw-feedback" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/hanakimis/draw-feedback";
+			requirement = {
+				kind = revision;
+				revision = 269e684905b351d9de1117ad4db2ae31a7fcf5be;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DF0000000000000000000002 /* EmbeddedFeedback */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DF0000000000000000000001 /* XCRemoteSwiftPackageReference "draw-feedback" */;
+			productName = EmbeddedFeedback;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 809C66E41AAD862700B79D17 /* Project object */;
 }
