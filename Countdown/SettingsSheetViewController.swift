@@ -71,6 +71,8 @@ final class SettingsSheetViewController: UIViewController {
     /// Caption and a row opening the feedback settings. Shown only where the
     /// build offers feedback and Draw Feedback has run on this phone.
     private var feedbackSection: UIView?
+    /// Hidden while the tester has turned feedback off in its settings.
+    private var giveFeedbackRow: UIView?
 
     init(currentDate: Date, embedded: Bool = false) {
         initialDate = currentDate
@@ -249,6 +251,7 @@ final class SettingsSheetViewController: UIViewController {
     override func updateProperties() {
         super.updateProperties()
         feedbackSection?.isHidden = !AppFeedback.settings.isOffered
+        giveFeedbackRow?.isHidden = !AppFeedback.settings.isFeedbackShown
     }
 
     override func viewDidLayoutSubviews() {
@@ -287,29 +290,11 @@ final class SettingsSheetViewController: UIViewController {
 
     private func makeFeedbackSection() -> UIView {
         let caption = sectionCaption("FEEDBACK")
-
-        let row = UIControl()
-        row.backgroundColor = Palette.surface
-        row.layer.cornerRadius = 14
-        row.layer.borderWidth = 1
-        row.layer.borderColor = Palette.border.cgColor
-        row.isAccessibilityElement = true
-        row.accessibilityLabel = "Feedback"
-        row.accessibilityTraits = .button
-        row.addTarget(self, action: #selector(feedbackTapped), for: .touchUpInside)
-
-        let title = UILabel()
-        title.text = "Feedback"
-        title.font = .systemFont(ofSize: 15, weight: .medium)
-        title.textColor = Palette.primaryText
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.right",
-                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)))
-        chevron.tintColor = Palette.tertiaryText
-        [title, chevron].forEach {
-            $0.translatesAutoresizingMaskIntoConstraints = false
-            $0.isUserInteractionEnabled = false
-            row.addSubview($0)
-        }
+        let give = makeFeedbackRow(title: "Give feedback", symbol: "bubble.left.and.text.bubble.right",
+                                   action: #selector(giveFeedbackTapped))
+        giveFeedbackRow = give
+        let settings = makeFeedbackRow(title: "Feedback", symbol: "chevron.right",
+                                       action: #selector(feedbackTapped))
 
         let note = UILabel()
         note.text = "Draw on any screen or record a voice note, and send it to a T3 thread for Countdown."
@@ -317,23 +302,60 @@ final class SettingsSheetViewController: UIViewController {
         note.textColor = Palette.tertiaryText
         note.numberOfLines = 0
 
+        let section = UIStackView(arrangedSubviews: [caption, give, settings, note])
+        section.axis = .vertical
+        section.spacing = 10
+        section.setCustomSpacing(8, after: settings)
+        return section
+    }
+
+    /// A 50-point row: a title on the left, a symbol on the right.
+    private func makeFeedbackRow(title text: String, symbol: String, action: Selector) -> UIControl {
+        let row = UIControl()
+        row.backgroundColor = Palette.surface
+        row.layer.cornerRadius = 14
+        row.layer.borderWidth = 1
+        row.layer.borderColor = Palette.border.cgColor
+        row.isAccessibilityElement = true
+        row.accessibilityLabel = text
+        row.accessibilityTraits = .button
+        row.addTarget(self, action: action, for: .touchUpInside)
+
+        let title = UILabel()
+        title.text = text
+        title.font = .systemFont(ofSize: 15, weight: .medium)
+        title.textColor = Palette.primaryText
+        let icon = UIImageView(image: UIImage(systemName: symbol,
+                                              withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)))
+        icon.tintColor = Palette.tertiaryText
+        [title, icon].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            $0.isUserInteractionEnabled = false
+            row.addSubview($0)
+        }
         NSLayoutConstraint.activate([
             row.heightAnchor.constraint(equalToConstant: 50),
             title.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 16),
             title.centerYAnchor.constraint(equalTo: row.centerYAnchor),
-            chevron.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -16),
-            chevron.centerYAnchor.constraint(equalTo: row.centerYAnchor)
+            icon.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -16),
+            icon.centerYAnchor.constraint(equalTo: row.centerYAnchor)
         ])
-
-        let section = UIStackView(arrangedSubviews: [caption, row, note])
-        section.axis = .vertical
-        section.spacing = 10
-        section.setCustomSpacing(8, after: row)
-        return section
+        return row
     }
 
     @objc private func feedbackTapped() {
         presentFeedbackSettings(AppFeedback.settings)
+    }
+
+    /// The app's feedback control: the screen has no toolbar to hold one.
+    /// From the sheet, it closes first, so the capture shows the countdown.
+    @objc private func giveFeedbackTapped() {
+        let capture: () -> Void = { AppFeedback.settings.controller?.toggleCapture() }
+        if presentingViewController != nil {
+            dismiss(animated: true, completion: capture)
+        } else {
+            capture()
+        }
     }
 
     private func sectionCaption(_ text: String) -> UILabel {

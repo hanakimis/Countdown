@@ -27,7 +27,7 @@ enum AppFeedback {
 }
 
 extension UIViewController {
-    /// Attaches the feedback overlay (the floating tab and the capture flow)
+    /// Attaches the feedback overlay (the capture menu, composer and sheets)
     /// to the window this screen is in. Call once, on the root screen.
     func attachFeedback(_ settings: FeedbackSettings) {
         let anchor = UIHostingController(rootView: FeedbackAnchor(settings: settings))
