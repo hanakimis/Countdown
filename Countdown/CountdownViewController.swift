@@ -136,7 +136,7 @@ final class CountdownViewController: UIViewController {
             style = forced
         }
 
-        // The feedback tab on every screen of this window (testing builds only).
+        // The capture flow for this window (testing builds only); Settings has the button.
         attachFeedback(AppFeedback.settings)
 
         observeHinge()

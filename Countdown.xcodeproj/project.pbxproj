@@ -693,7 +693,7 @@
 			repositoryURL = "https://github.com/hanakimis/draw-feedback";
 			requirement = {
 				kind = revision;
-				revision = 269e684905b351d9de1117ad4db2ae31a7fcf5be;
+				revision = e4fc0ab120d60d20b6602420973cb6c4c8e32077;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
